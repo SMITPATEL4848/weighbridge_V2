@@ -1,0 +1,165 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Slip</title>
+<style>
+@page { size: A4; }
+
+body {
+    margin: 0;
+    padding: 1rem;
+    font-family: Arial, sans-serif;
+    background-color: #fff;
+    color: #000;
+    box-sizing: border-box;
+    border-radius: 1rem;
+    border: 4px solid hsl(0, 0%, 90%);
+}
+.header { text-align: center; }
+.form-container {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+    width: 80%;
+    max-width: 40rem;
+    margin: 0 auto;
+}
+input[type="text"],
+input[type="email"],
+select,
+textarea {
+    font: 1rem / 1.5 sans-serif;
+    display: block;
+    box-sizing: border-box;
+    width: 100%;
+    padding: 0.25rem 0.5rem;
+    border: 1px solid #333;
+    background-color: white;
+    border-radius: 0.125rem;
+}
+textarea { min-height: 5rem; }
+label {
+    display: block;
+    font-weight: bold;
+    margin-bottom: 3px;
+}
+button {
+    padding: 5px 10px;
+    background-color: #4CAF50;
+    color: #fff;
+    border: none;
+    border-radius: 2.5px;
+    cursor: pointer;
+}
+@media print {
+    button { display: none; }
+}
+</style>
+</head>
+<body>
+
+<div class="header">
+    <h1>WEIGHBRIDGE</h1>
+    <h2>PATAN-SHIHORI ROAD, PATAN</h2>
+</div>
+
+<form id="form">
+    <div class="form-container">
+
+        <div class="field">
+            <label for="dateTime">Date and Time:</label>
+            <input type="text" id="dateTime" name="dateTime" readonly>
+        </div>
+
+        <div class="field">
+            <label for="truckNumber">Truck Number:</label>
+            <input type="text" id="truckNumber" name="truckNumber">
+        </div>
+
+        <div class="field">
+            <label for="totalWeight">Total Weight:</label>
+            <input type="text" id="totalWeight" name="totalWeight">
+        </div>
+
+        <div class="field">
+            <label for="tareWeight">Tare Weight:</label>
+            <input type="text" id="tareWeight" name="tareWeight" oninput="calculateNetWeight()">
+        </div>
+
+        <div class="field">
+            <label for="netWeight">Net Weight:</label>
+            <input type="text" id="netWeight" name="netWeight" readonly>
+        </div>
+
+        <div class="field">
+            <label for="serialNo">Serial No:</label>
+            <input type="text" id="serialNo" name="serialNo">
+        </div>
+
+    </div>
+    <button type="submit">Submit</button>
+</form>
+
+<script>
+function calculateNetWeight() {
+    var totalWeight = parseFloat(document.getElementById('totalWeight').value);
+    var tareWeight = parseFloat(document.getElementById('tareWeight').value);
+    var netWeight = totalWeight - tareWeight;
+
+    document.getElementById('netWeight').value =
+        isFinite(netWeight) ? netWeight.toFixed(2) : '';
+}
+
+function updateDateTime() {
+    var now = new Date();
+    document.getElementById('dateTime').value = now.toLocaleString();
+}
+
+function serializeForm(form) {
+    var field, l, s = [];
+
+    if (typeof form == 'object' && form.nodeName == "FORM") {
+        var len = form.elements.length;
+
+        for (var i = 0; i < len; i++) {
+            field = form.elements[i];
+
+            if (field.name && !field.disabled &&
+                field.type != 'file' && field.type != 'reset' &&
+                field.type != 'submit' && field.type != 'button') {
+
+                if (field.type == 'select-multiple') {
+                    l = field.options.length;
+
+                    for (var j = 0; j < l; j++) {
+                        if (field.options[j].selected)
+                            s.push(encodeURIComponent(field.name) + "=" +
+                                encodeURIComponent(field.options[j].value));
+                    }
+                } else if ((field.type != 'checkbox' &&
+                            field.type != 'radio') || field.checked) {
+                    s.push(encodeURIComponent(field.name) + "=" +
+                        encodeURIComponent(field.value));
+                }
+            }
+        }
+    }
+
+    return s.join('&').replace(/%20/g, ' ');
+}
+
+document.getElementById('form').onsubmit = function(e) {
+    e.preventDefault();
+
+    var queryString = serializeForm(this);
+    window.open('slip2.html?' + queryString, '_blank');
+};
+
+updateDateTime();
+</script>
+
+</body>
+</html>
